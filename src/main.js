@@ -26,6 +26,11 @@ if (location.pathname.startsWith('/join/')) {
         <button id="joinSession">JOIN SESSION</button>
         <p id="result">এখনো কোনো Invitation তৈরি হয়নি।</p>
         <p id="expiry"></p>
+      <div id="approvalPanel" hidden>
+        <h3>APPROVAL REQUEST</h3>
+        <p id="approvalStatus">কোনো Request নেই।</p>
+        <button id="approveGuest" disabled>APPROVE SESSION</button>
+      </div>
       </section>
 
       <section class="device">
@@ -42,6 +47,72 @@ if (location.pathname.startsWith('/join/')) {
 
   document.querySelector('#joinSession').onclick = () => {
     showJoinPage(root);
+  };
+
+  let ownerToken = null;
+  let invitationCode = null;
+  let approvalTimer = null;
+
+  const panel = document.querySelector('#approvalPanel');
+  const approvalStatus = document.querySelector('#approvalStatus');
+  const approveButton = document.querySelector('#approveGuest');
+
+  async function checkGuestRequest() {
+    if (!ownerToken || !invitationCode) return;
+
+    try {
+      const response = await fetch(`${SERVER_URL}/api/pair/owner-status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: invitationCode,
+          ownerToken
+        })
+      });
+
+      if (!response.ok) throw new Error('Status unavailable');
+
+      const data = await response.json();
+
+      if (data.requested && !data.approved) {
+        panel.hidden = false;
+        approvalStatus.textContent = 'Guest-এর Request এসেছে।';
+        approveButton.disabled = false;
+      } else if (data.approved) {
+        panel.hidden = false;
+        approvalStatus.textContent = 'Session অনুমোদিত হয়েছে।';
+        approveButton.disabled = true;
+        clearInterval(approvalTimer);
+      }
+    } catch {
+      approvalStatus.textContent = 'Request Status পাওয়া যাচ্ছে না।';
+    }
+  }
+
+  approveButton.onclick = async () => {
+    approveButton.disabled = true;
+    approvalStatus.textContent = 'অনুমোদন পাঠানো হচ্ছে...';
+
+    try {
+      const response = await fetch(`${SERVER_URL}/api/pair/approve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: invitationCode,
+          ownerToken,
+          consent: true
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Approval failed');
+
+      approvalStatus.textContent = 'Session অনুমোদিত হয়েছে।';
+      clearInterval(approvalTimer);
+    } catch (error) {
+      approvalStatus.textContent = 'অনুমোদন ব্যর্থ: ' + error.message;
+      approveButton.disabled = false;
+    }
   };
 
   const button = document.querySelector('#create');
@@ -63,6 +134,12 @@ if (location.pathname.startsWith('/join/')) {
       if (!response.ok) throw new Error('Server error: ' + response.status);
 
       const data = await response.json();
+      invitationCode = data.code;
+      ownerToken = data.ownerToken;
+      panel.hidden = false;
+      approvalStatus.textContent = 'Guest-এর Request-এর অপেক্ষায়।';
+      clearInterval(approvalTimer);
+      approvalTimer = setInterval(checkGuestRequest, 2000);
       result.textContent = 'Invitation Code: ' + data.code;
       expiry.textContent =
         'মেয়াদ: ' + Math.floor(data.expiresIn / 60) + ' মিনিট';

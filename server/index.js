@@ -44,6 +44,13 @@ const createLimit = rateLimit({
   legacyHeaders: false
 });
 
+const requestLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false
+});
+
 const approveLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
@@ -87,6 +94,7 @@ app.post('/api/pair/create', createLimit, (req, res) => {
   sessions.set(code, {
     ownerToken,
     approved: false,
+    requested: false,
     createdAt: Date.now()
   });
 
@@ -94,6 +102,43 @@ app.post('/api/pair/create', createLimit, (req, res) => {
     code,
     ownerToken,
     expiresIn: 300
+  });
+});
+
+app.post('/api/pair/request', requestLimit, (req, res) => {
+  removeExpiredSessions();
+  const { code, consent } = req.body || {};
+
+  if (
+    typeof code !== 'string' ||
+    !/^[A-Fa-f0-9]{8}$/.test(code) ||
+    consent !== true
+  ) {
+    return res.status(400).json({ error: 'Valid code and consent required' });
+  }
+
+  const session = sessions.get(code.toUpperCase());
+  if (!session) {
+    return res.status(404).json({ error: 'Invitation expired or not found' });
+  }
+
+  session.requested = true;
+  res.json({ requested: true, message: 'Waiting for owner approval' });
+});
+
+app.post('/api/pair/owner-status', statusLimit, (req, res) => {
+  removeExpiredSessions();
+  const { code, ownerToken } = req.body || {};
+  const session = sessions.get(code);
+
+  if (!session || typeof ownerToken !== 'string' ||
+      ownerToken !== session.ownerToken) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+
+  res.json({
+    requested: session.requested === true,
+    approved: session.approved === true
   });
 });
 
@@ -117,7 +162,7 @@ app.post('/api/pair/approve', approveLimit, (req, res) => {
     return res.status(404).json({ error: 'Pairing expired' });
   }
 
-  if (ownerToken !== session.ownerToken || consent !== true) {
+  if (ownerToken !== session.ownerToken || consent !== true || session.requested !== true) {
     return res.status(403).json({ error: 'Approval denied' });
   }
 
