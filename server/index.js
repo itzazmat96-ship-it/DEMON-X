@@ -1,7 +1,12 @@
 import express from 'express';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
 import { randomBytes } from 'node:crypto';
 
 const app = express();
+
+app.disable('x-powered-by');
+app.use(helmet());
 app.use(express.json({ limit: '10kb' }));
 
 const allowedOrigins = new Set([
@@ -14,7 +19,7 @@ const allowedOrigins = new Set([
 app.use((req, res, next) => {
   const origin = req.headers.origin;
 
-  if (allowedOrigins.has(origin)) {
+  if (origin && allowedOrigins.has(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -25,13 +30,57 @@ app.use((req, res, next) => {
     return res.sendStatus(204);
   }
 
+  res.setHeader('Cache-Control', 'no-store');
   next();
 });
 
 const sessions = new Map();
-const makeCode = () => randomBytes(4).toString('hex').toUpperCase();
+const SESSION_TTL = 5 * 60 * 1000;
 
-app.post('/api/pair/create', (req, res) => {
+const createLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false
+});
+
+const approveLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false
+});
+
+const statusLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false
+});
+
+function removeExpiredSessions() {
+  const now = Date.now();
+
+  for (const [code, session] of sessions) {
+    if (now - session.createdAt > SESSION_TTL) {
+      sessions.delete(code);
+    }
+  }
+}
+
+function makeCode() {
+  let code;
+
+  do {
+    code = randomBytes(4).toString('hex').toUpperCase();
+  } while (sessions.has(code));
+
+  return code;
+}
+
+app.post('/api/pair/create', createLimit, (req, res) => {
+  removeExpiredSessions();
+
   const code = makeCode();
   const ownerToken = randomBytes(32).toString('hex');
 
@@ -41,14 +90,30 @@ app.post('/api/pair/create', (req, res) => {
     createdAt: Date.now()
   });
 
-  res.json({ code, ownerToken, expiresIn: 300 });
+  res.json({
+    code,
+    ownerToken,
+    expiresIn: 300
+  });
 });
 
-app.post('/api/pair/approve', (req, res) => {
-  const { code, ownerToken, consent } = req.body;
+app.post('/api/pair/approve', approveLimit, (req, res) => {
+  removeExpiredSessions();
+
+  const { code, ownerToken, consent } = req.body || {};
+
+  if (
+    typeof code !== 'string' ||
+    !/^[A-F0-9]{8}$/.test(code) ||
+    typeof ownerToken !== 'string' ||
+    typeof consent !== 'boolean'
+  ) {
+    return res.status(400).json({ error: 'Invalid request' });
+  }
+
   const session = sessions.get(code);
 
-  if (!session || Date.now() - session.createdAt > 300000) {
+  if (!session) {
     return res.status(404).json({ error: 'Pairing expired' });
   }
 
@@ -60,16 +125,31 @@ app.post('/api/pair/approve', (req, res) => {
   res.json({ approved: true });
 });
 
-app.get('/api/pair/status/:code', (req, res) => {
-  const session = sessions.get(req.params.code);
+app.get('/api/pair/status/:code', statusLimit, (req, res) => {
+  removeExpiredSessions();
 
-  if (!session || Date.now() - session.createdAt > 300000) {
+  const code = req.params.code;
+
+  if (!/^[A-Fa-f0-9]{8}$/.test(code)) {
+    return res.status(400).json({ connected: false });
+  }
+
+  const session = sessions.get(code.toUpperCase());
+
+  if (!session) {
     return res.status(404).json({ connected: false });
   }
 
   res.json({ connected: session.approved });
 });
 
-app.listen(3107, '127.0.0.1', () => {
-  console.log('DEMON X secure pairing server on port 3107');
+app.use((err, req, res, next) => {
+  console.error('Request error:', err.message);
+  res.status(400).json({ error: 'Invalid request' });
+});
+
+const PORT = process.env.PORT || 3107;
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`DEMON X server running on port ${PORT}`);
 });
