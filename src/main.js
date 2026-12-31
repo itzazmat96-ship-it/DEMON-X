@@ -1,7 +1,10 @@
 import './style.css';
 import { showJoinPage } from './join.js';
+import { SERVER_URL } from './config.js';
 
 const root = document.querySelector('#app');
+let ownerToken = null;
+let invitationCode = null;
 
 if (location.pathname.startsWith('/join/')) {
   showJoinPage(root);
@@ -35,7 +38,7 @@ if (location.pathname.startsWith('/join/')) {
     expiry.textContent = '';
 
     try {
-      const response = await fetch('http://127.0.0.1:3107/api/pair/create', {
+      const response = await fetch(`${SERVER_URL}/api/pair/create`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({})
@@ -45,6 +48,8 @@ if (location.pathname.startsWith('/join/')) {
 
       const data = await response.json();
 
+      invitationCode = data.code;
+      ownerToken = data.ownerToken;
       result.textContent = 'Invitation Code: ' + data.code;
       expiry.textContent = 'মেয়াদ: ' + Math.floor(data.expiresIn / 60) + ' মিনিট';
     } catch (error) {
