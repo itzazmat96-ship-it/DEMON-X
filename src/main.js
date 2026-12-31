@@ -23,6 +23,7 @@ if (location.pathname.startsWith('/join/')) {
         <h3>DEVICE PAIRING</h3>
         <p>অনুমোদিত ডিভাইস যুক্ত করার ব্যবস্থা।</p>
         <button id="create">CREATE INVITATION</button>
+        <button id="joinSession">JOIN SESSION</button>
         <p id="result">এখনো কোনো Invitation তৈরি হয়নি।</p>
         <p id="expiry"></p>
       </section>
@@ -38,6 +39,10 @@ if (location.pathname.startsWith('/join/')) {
 
     <footer>POWERED BY MR KING AZMAT</footer>
   `;
+
+  document.querySelector('#joinSession').onclick = () => {
+    showJoinPage(root);
+  };
 
   const button = document.querySelector('#create');
   const result = document.querySelector('#result');
