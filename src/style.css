@@ -1,0 +1,198 @@
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#080b12;
+ color:#f5f1e8;
+ font-family:Arial,sans-serif;
+}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:20px;
+ border-bottom:1px solid #a98238;
+}
+.brand{
+ color:#e8bd69;
+ font-size:22px;
+ font-weight:900;
+ letter-spacing:2px;
+}
+.status{font-size:10px;color:#d8bd82}
+.status span{
+ display:inline-block;
+ width:8px;height:8px;
+ background:#4bcb91;
+ border-radius:50%;
+ margin-right:5px;
+}
+main{max-width:520px;margin:auto;padding:20px}
+.hero{
+ text-align:center;
+ padding:35px 15px;
+ background:linear-gradient(145deg,#171b25,#090b12);
+ border:1px solid #85642f;
+ border-radius:20px;
+}
+.crown{font-size:48px;color:#e8bd69}
+h1{font-size:24px;color:#e8bd69;letter-spacing:2px}
+.hero p{font-size:12px;color:#9da5b4}
+.line{
+ width:65px;height:2px;
+ background:#e8bd69;
+ margin:20px auto;
+}
+.hero h2{font-size:16px}
+.device{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ margin-top:20px;
+ padding:18px;
+ background:#141925;
+ border:1px solid #333b4b;
+ border-radius:14px;
+}
+.phone{font-size:32px;color:#e8bd69}
+.device h3{font-size:13px;margin:0}
+.device p{font-size:11px;color:#9da5b4}
+.offline{
+ margin-left:auto;
+ font-size:10px;
+ color:#e6b85e;
+}
+.actions{display:grid;gap:12px;margin-top:22px}
+button{
+ padding:17px;
+ border:1px solid #b58b43;
+ border-radius:12px;
+ background:linear-gradient(110deg,#282117,#171923);
+ color:#f1cb7c;
+ font-weight:bold;
+ font-size:13px;
+}
+button:active{background:#55401d}
+.notice{
+ margin-top:25px;
+ padding:17px;
+ background:#111722;
+ border-radius:12px;
+ border-left:3px solid #d4aa5b;
+}
+.notice h3{font-size:13px;color:#e8bd69}
+.notice p{font-size:12px;color:#aab1bf;line-height:1.7}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#b99a60;
+ font-size:11px;
+ letter-spacing:2px;
+}
+
+.phone-frame{
+ width:255px;
+ height:500px;
+ margin:25px auto;
+ padding:9px;
+ border:3px solid #c39a50;
+ border-radius:38px;
+ background:#030407;
+ box-shadow:0 0 30px #a47b3433;
+}
+.phone-screen{
+ height:100%;
+ border-radius:29px;
+ overflow:hidden;
+ background:linear-gradient(160deg,#17233b,#080d19 65%,#302114);
+ display:flex;
+ flex-direction:column;
+}
+.phone-status{
+ display:flex;
+ justify-content:space-between;
+ padding:17px 15px;
+ font-size:11px;
+ color:white;
+}
+.phone-content{
+ flex:1;
+ padding:20px 13px;
+ text-align:center;
+}
+.phone-content h2{
+ color:#e8bd69;
+ font-size:17px;
+}
+.phone-content p{
+ font-size:9px;
+ color:#aaa;
+}
+.app-grid{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:24px 5px;
+ margin-top:65px;
+}
+.app-grid div{font-size:23px}
+.app-grid small{
+ display:block;
+ color:white;
+ font-size:8px;
+ margin-top:5px;
+}
+.nav-bar{
+ width:75px;
+ height:4px;
+ border-radius:10px;
+ background:white;
+ margin:10px auto 13px;
+}
+.device{
+ padding:18px;
+ background:#141925;
+ border:1px solid #85642f;
+ border-radius:15px;
+}
+.device button{
+ width:100%;
+ margin-top:10px;
+}
+.security{
+ text-align:center;
+ color:#aeb5c2;
+ font-size:11px;
+ margin-top:20px;
+}
+
+/* DEMON X CLIENT EDITION */
+.device {
+  background: linear-gradient(145deg,#111722,#080a10);
+  border: 1px solid #c39a50;
+  border-radius: 18px;
+  box-shadow: 0 0 24px #c39a5020;
+}
+
+.device h2,.device h3 {
+  color: #e8bd69;
+}
+
+.device button {
+  min-height: 48px;
+  border: 1px solid #d6ad62;
+  border-radius: 12px;
+  background: linear-gradient(120deg,#73501d,#c39a50);
+  color: #080808;
+  font-weight: bold;
+}
+
+.device button:disabled {
+  opacity: .45;
+}
+
+.device label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: #ddd;
+  margin: 18px 0;
+}
