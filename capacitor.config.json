@@ -1,5 +1,10 @@
 {
   "appId": "com.azmat.remotecontrol",
   "appName": "DEMON X",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
 }
