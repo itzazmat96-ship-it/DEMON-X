@@ -19,12 +19,38 @@ if (location.pathname.startsWith('/join/')) {
         <p>অনুমোদিত ডিভাইস যুক্ত করার ব্যবস্থা।</p>
         <button id="create">CREATE INVITATION</button>
         <p id="result">এখনো কোনো Invitation তৈরি হয়নি।</p>
+        <p id="expiry"></p>
       </section>
     </main>
     <footer>POWERED BY MR KING AZMAT</footer>
   `;
-  document.querySelector('#create').onclick = () => {
-    document.querySelector('#result').textContent =
-      'Invitation Server সংযোগ এখনো যুক্ত করা হয়নি।';
+
+  const button = document.querySelector('#create');
+  const result = document.querySelector('#result');
+  const expiry = document.querySelector('#expiry');
+
+  button.onclick = async () => {
+    button.disabled = true;
+    result.textContent = 'Invitation তৈরি হচ্ছে...';
+    expiry.textContent = '';
+
+    try {
+      const response = await fetch('http://127.0.0.1:3107/api/pair/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+
+      if (!response.ok) throw new Error('Server error: ' + response.status);
+
+      const data = await response.json();
+
+      result.textContent = 'Invitation Code: ' + data.code;
+      expiry.textContent = 'মেয়াদ: ' + Math.floor(data.expiresIn / 60) + ' মিনিট';
+    } catch (error) {
+      result.textContent = 'সংযোগ ব্যর্থ: ' + error.message;
+    } finally {
+      button.disabled = false;
+    }
   };
 }

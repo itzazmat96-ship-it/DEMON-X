@@ -46,6 +46,6 @@ app.get('/api/pair/status/:code', (req, res) => {
   res.json({ connected: session.approved });
 });
 
-app.listen(3000, '127.0.0.1', () => {
-  console.log('AZMAT secure local pairing server on port 3000');
+app.listen(3107, '127.0.0.1', () => {
+  console.log('AZMAT secure local pairing server on port 3107');
 });
